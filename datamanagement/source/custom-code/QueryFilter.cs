@@ -61,7 +61,7 @@ public sealed class QueryFilter
     /// <param name="values">
     /// 	One or more match values.
     /// 	<see cref="string"/>, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>,
-    /// 	<see cref="bool"/>, numeric types, and <c>[EnumMember]</c>-decorated enums such as
+    /// 	<see cref="DateOnly"/>, <see cref="bool"/>, numeric types, and <c>[EnumMember]</c>-decorated enums such as
     /// 	<see cref="FilterType"/> are accepted.
     /// 	A collection passed as a single value is expanded into its elements, so
     /// 	<c>Eq(fieldName, listOfIds)</c> and <c>Eq(fieldName, id1, id2)</c> are equivalent.
@@ -97,7 +97,7 @@ public sealed class QueryFilter
         {
             throw new ArgumentException(
                 $"The filter field name '{trimmedFieldName}' is not valid. " +
-                "Pass the field name alone, ex. 'type', without 'filter[]', operators, or white space.",
+                "Pass the field name alone, ex. 'type', without 'filter[]', query delimiters, or white space.",
                 nameof(fieldName));
         }
 
@@ -124,7 +124,7 @@ public sealed class QueryFilter
     }
 
     /// <summary>
-    /// 	Expands any nested collection into its elements, so a list handed to the
+    /// 	Expands any nested collection into its elements, at every depth, so a list handed to the
     /// 	<c>params</c> factories counts as many values rather than one stringified object.
     /// 	Strings are values, never collections of characters.
     /// </summary>
@@ -148,12 +148,10 @@ public sealed class QueryFilter
                 continue;
             }
 
-            foreach (object item in nested)
+            // Recurse, so a collection of collections is also expanded into its elements.
+            foreach (object item in Flatten(nested.Cast<object>()))
             {
-                if (item is not null)
-                {
-                    yield return item;
-                }
+                yield return item;
             }
         }
     }
@@ -230,6 +228,7 @@ public sealed class QueryFilter
     /// <remarks>
     /// 	Three deliberate differences from the generated helper.
     /// 	Date-times are normalized to GMT-0, as the Filtering guide requires.
+    /// 	A <see cref="DateOnly"/> renders as <c>yyyy-MM-dd</c>, a short form that the guide accepts.
     /// 	A <see cref="bool"/> renders lower-case, where the generated helper would render
     /// 	<c>True</c>.
     /// 	An <see cref="int"/> of zero or less is sent, where the generated helper drops it.
@@ -248,6 +247,8 @@ public sealed class QueryFilter
                     : dateTime.ToUniversalTime());
             case DateTimeOffset dateTimeOffset:
                 return FormatUtc(dateTimeOffset.UtcDateTime);
+            case DateOnly dateOnly:
+                return dateOnly.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             case bool boolValue:
                 return boolValue ? "true" : "false";
             case Enum enumValue:
@@ -270,7 +271,6 @@ public sealed class QueryFilter
     /// <summary>
     /// 	Resolves an <c>[EnumMember]</c> value, falling back to the member name.
     /// </summary>
-
     private static string ToEnumMemberValue(Enum value)
     {
         Type type = value.GetType();

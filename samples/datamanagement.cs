@@ -1359,6 +1359,7 @@ class DataManagement
         // Folders
         // await dataManagement.GetFolderAsync();
         // await dataManagement.GetFolderContentsAsync();
+        // await dataManagement.GetFolderContentsWithComparisonFiltersAsync();
         // await dataManagement.GetFolderParentAsync();
         // await dataManagement.GetFolderRefsAsync();
         // await dataManagement.GetFolderRelationshipsLinksAsync();

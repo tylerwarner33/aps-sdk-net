@@ -218,7 +218,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Projects&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Projects>> GetHubProjectsAsync (string hubId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), int pageNumber= default(int), int pageLimit= default(int),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Projects>> GetHubProjectsAsync (string hubId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), int pageNumber= default(int), int pageLimit= default(int),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetHubProjectsAsync(hubId, xUserId, filterId, filterExtensionType, pageNumber, pageLimit, accessToken, throwOnError);
+        }
         /// <summary>
         /// Get a Project
         /// </summary>

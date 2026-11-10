@@ -273,7 +273,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Refs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Refs>> GetItemRefsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Refs>> GetItemRefsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetItemRefsAsync(projectId, itemId, xUserId, filterType, filterId, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// List Relationship Links for an Item
         /// </summary>
@@ -402,7 +407,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;RelationshipRefs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetItemRelationshipsRefsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetItemRelationshipsRefsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetItemRelationshipsRefsAsync(projectId, itemId, xUserId, filterType, filterId, filterRefType, filterDirection, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// Get Tip Version of an Item
         /// </summary>
@@ -521,7 +531,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Versions&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Versions>> GetItemVersionsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), List<int> filterVersionNumber= default(List<int>), int pageNumber= default(int), int pageLimit= default(int),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Versions>> GetItemVersionsAsync (string projectId, string itemId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), List<int> filterVersionNumber= default(List<int>), int pageNumber= default(int), int pageLimit= default(int),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetItemVersionsAsync(projectId, itemId, xUserId, filterId, filterExtensionType, filterVersionNumber, pageNumber, pageLimit, accessToken, throwOnError);
+        }
         /// <summary>
         /// Update an Item
         /// </summary>

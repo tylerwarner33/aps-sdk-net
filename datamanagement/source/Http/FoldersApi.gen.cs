@@ -241,7 +241,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;FolderContents&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<FolderContents>> GetFolderContentsAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterType> filterType= default(List<FilterType>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), List<string> filterLastModifiedTimeRollup= default(List<string>), int pageNumber= default(int), int pageLimit= default(int), bool includeHidden= default(bool),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<FolderContents>> GetFolderContentsAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterType> filterType= default(List<FilterType>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>), List<string> filterLastModifiedTimeRollup= default(List<string>), int pageNumber= default(int), int pageLimit= default(int), bool includeHidden= default(bool),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetFolderContentsAsync(projectId, folderId, xUserId, filterType, filterId, filterExtensionType, filterLastModifiedTimeRollup, pageNumber, pageLimit, includeHidden, accessToken, throwOnError);
+        }
         /// <summary>
         /// Get Parent of a Folder
         /// </summary>
@@ -354,7 +359,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;FolderRefs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<FolderRefs>> GetFolderRefsAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<FolderRefs>> GetFolderRefsAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetFolderRefsAsync(projectId, folderId, xUserId, filterType, filterId, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// List Relationship Links for a Folder
         /// </summary>
@@ -483,7 +493,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;RelationshipRefs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetFolderRelationshipsRefsAsync (string folderId, string projectId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetFolderRelationshipsRefsAsync (string folderId, string projectId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetFolderRelationshipsRefsAsync(folderId, projectId, xUserId, filterType, filterId, filterRefType, filterDirection, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// List Folder and Subfolder Contents
         /// </summary>
@@ -578,7 +593,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Search&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Search>> GetFolderSearchAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters,string filterFieldName =default, List<string> filterValue = default(List<string>), int pageNumber= default(int),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Search>> GetFolderSearchAsync (string projectId, string folderId, IEnumerable<QueryFilter> filters,string filterFieldName =default, List<string> filterValue = default(List<string>), int pageNumber= default(int),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetFolderSearchAsync(projectId, folderId, filterFieldName, filterValue, pageNumber, accessToken, throwOnError);
+        }
         /// <summary>
         /// Modify a Folder
         /// </summary>

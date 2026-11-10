@@ -236,7 +236,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Downloads&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Downloads>> GetVersionDownloadsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterFormatFileType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Downloads>> GetVersionDownloadsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<string> filterFormatFileType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetVersionDownloadsAsync(projectId, versionId, xUserId, filterFormatFileType, accessToken, throwOnError);
+        }
         /// <summary>
         /// Get Item by Version
         /// </summary>
@@ -355,7 +360,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Refs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Refs>> GetVersionRefsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Refs>> GetVersionRefsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetVersionRefsAsync(projectId, versionId, xUserId, filterType, filterId, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// List Links for a Version
         /// </summary>
@@ -488,7 +498,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;RelationshipRefs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetVersionRelationshipsRefsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<RelationshipRefs>> GetVersionRelationshipsRefsAsync (string projectId, string versionId, IEnumerable<QueryFilter> filters, string xUserId= default(string), List<FilterTypeVersion> filterType= default(List<FilterTypeVersion>), List<string> filterId= default(List<string>), FilterRefType? filterRefType= null, FilterDirection? filterDirection= null, List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetVersionRelationshipsRefsAsync(projectId, versionId, xUserId, filterType, filterId, filterRefType, filterDirection, filterExtensionType, accessToken, throwOnError);
+        }
         /// <summary>
         /// Update a Version
         /// </summary>

@@ -19,6 +19,8 @@ public static class QueryFilterExtensions
     /// 	A clause that collides with a key already populated by a legacy <c>filter*</c> parameter
     /// 	throws, rather than silently changing the query's meaning.
     /// 	Supply the field through one mechanism or the other.
+    /// 	An explicit <c>-eq</c> clause on a field that a legacy parameter also sets throws for the
+    /// 	same reason.
     /// 	The check compares rendered keys, so it does not catch a clause that names the same
     /// 	underlying field in its other form - a legacy <c>filterExtensionType</c> renders
     /// 	<c>filter[extension.type]</c> and does not collide with a clause on
@@ -34,7 +36,8 @@ public static class QueryFilterExtensions
     /// 	<paramref name="dictionary"/> is null.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// 	A clause collides with a legacy filter parameter on the same rendered key.
+    /// 	A clause collides with a legacy filter parameter on the same rendered key, or an explicit
+    /// 	<c>-eq</c> clause compares a field that a legacy filter parameter also sets.
     /// </exception>
     public static void SetFilterParameters(
         this IDictionary<string, object> dictionary,
@@ -61,6 +64,21 @@ public static class QueryFilterExtensions
                 continue;
             }
 
+            // The explicit -eq form and the implicit form are the same comparison. The legacy
+            // parameters always render the implicit form, so check for it here too.
+            if (filter.Comparison == ComparisonType.EqualTo)
+            {
+                string implicitKey = $"filter[{filter.FieldName}]";
+
+                if (dictionary.ContainsKey(implicitKey))
+                {
+                    throw new ArgumentException(
+                        $"The filter '{filter.QueryKey}' compares the same field as the legacy filter " +
+                        $"parameter '{implicitKey}'. Use one or the other.",
+                        nameof(filters));
+                }
+            }
+
             if (!staged.TryGetValue(filter.QueryKey, out List<string> values))
             {
                 values = new List<string>();
@@ -83,6 +101,31 @@ public static class QueryFilterExtensions
             // Each clause already holds non-empty, de-duplicated values. De-duplicate once more
             // across merged clauses so the rendered value matches QueryFilter.QueryValue.
             dictionary[entry.Key] = string.Join(",", entry.Value.Distinct(StringComparer.Ordinal));
+        }
+    }
+
+    /// <summary>
+    /// 	Guards the default body of each <c>filters</c> overload on the <c>I*Api</c> interfaces.
+    /// </summary>
+    /// <remarks>
+    /// 	An implementation written before the <c>filters</c> overloads existed does not have them.
+    /// 	The interface default then forwards to the original operation, which cannot apply a clause.
+    /// 	Dropping the clauses without an error would return unfiltered data, so this throws.
+    /// 	A null or empty collection has nothing to apply and is accepted.
+    /// </remarks>
+    /// <param name="filters">
+    /// 	Filter clauses passed to the interface default.
+    /// </param>
+    /// <exception cref="NotSupportedException">
+    /// 	<paramref name="filters"/> holds a clause.
+    /// </exception>
+    internal static void ThrowIfFiltersAreNotSupported(IEnumerable<QueryFilter> filters)
+    {
+        if (filters is not null && filters.Any(filter => filter is not null))
+        {
+            throw new NotSupportedException(
+                "This implementation of the API interface does not implement the filters overload. " +
+                "Implement the overload, or pass no filter clauses.");
         }
     }
 }

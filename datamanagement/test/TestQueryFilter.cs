@@ -413,7 +413,7 @@ public class TestQueryFilter
     /// </summary>
     /// <remarks>
     /// 	This guard does NOT cover every previously valid call.
-    /// 	A call that passed a bare <c>null</c> literal positionally where <c>filters</c> now sits
+    /// 	A call that passed a bare <c>null</c> or <c>default</c> literal positionally where <c>filters</c> now sits
     /// 	- <c>GetFolderContentsAsync("p", "f", null)</c> - is genuinely ambiguous now and cannot
     /// 	be written here, because it would not compile.
     /// 	That is the one accepted source-level break; a named argument or a cast resolves it.
@@ -490,6 +490,112 @@ public class TestQueryFilter
         Assert.AreEqual(2, queryParam.Count);
         Assert.AreEqual("items:autodesk.core:File", queryParam["filter[extension.type]"]);
         Assert.AreEqual("2016-10-15T08:00", queryParam["filter[lastModifiedTime]-ge"]);
+    }
+
+    [TestMethod]
+    public void QueryFilter_RendersDateOnlyAsIsoDate()
+    {
+        // The default conversion would render 01/02/2024, which the service does not accept.
+        Assert.AreEqual(
+            "2024-01-02",
+            QueryFilter.Ge(DataManagementFields.CreateTime, new DateOnly(2024, 1, 2)).QueryValue);
+    }
+
+    [TestMethod]
+    public void QueryFilter_ExpandsNestedCollectionsAtEveryDepth()
+    {
+        List<List<string>> nested = new() { new() { "urn:one" }, new() { "urn:two", "urn:three" } };
+
+        Assert.AreEqual(
+            "urn:one,urn:two,urn:three",
+            QueryFilter.Eq(DataManagementFields.Id, nested).QueryValue);
+    }
+
+    [TestMethod]
+    public void SetFilterParameters_ThrowsWhenAnExplicitEqualClauseTargetsALegacyField()
+    {
+        // filter[type]=folders with filter[type]-eq=items is the same mistake as two filter[type]
+        // values, but the rendered keys differ.
+        Dictionary<string, object> dictionary = new() { { "filter[type]", "folders" } };
+
+        AssertThrowsExactly<ArgumentException>(() =>
+            dictionary.SetFilterParameters(new[] { QueryFilter.EqualTo(DataManagementFields.Type, "items") }));
+
+        Assert.AreEqual(1, dictionary.Count);
+    }
+
+    [TestMethod]
+    public void SetFilterParameters_AllowsAnExplicitEqualClauseWhenNoLegacyParameterIsSet()
+    {
+        Dictionary<string, object> dictionary = new() { { "filter[id]", "urn:one" } };
+        dictionary.SetFilterParameters(new[] { QueryFilter.EqualTo(DataManagementFields.Type, "items") });
+
+        Assert.AreEqual("items", dictionary["filter[type]-eq"]);
+    }
+
+    [TestMethod]
+    public void EveryFiltersOverloadOnAnInterface_HasADefaultImplementation()
+    {
+        // An abstract member would stop a type compiled against the previous release from loading
+        // (TypeLoadException), and would stop a hand-written fake from compiling (CS0535).
+        foreach ((Type contract, string method) in FilterOperations())
+        {
+            MethodInfo overload = contract.GetMethods()
+                .Single(candidate => candidate.Name == method
+                    && candidate.GetParameters().Any(IsFilters));
+
+            Assert.IsFalse(overload.IsAbstract, $"{contract.Name}.{method} filters overload must have a default body");
+        }
+    }
+
+    [TestMethod]
+    public void LegacyImplementation_ForwardsToTheOriginalWhenNoClauseIsGiven()
+    {
+        LegacyHubsApi legacy = new();
+        IHubsApi hubs = legacy;
+
+        _ = hubs.GetHubsAsync((IEnumerable<QueryFilter>)null!, "user");
+        _ = hubs.GetHubsAsync(Array.Empty<QueryFilter>(), "user");
+
+        Assert.AreEqual(2, legacy.OriginalCalls);
+        Assert.AreEqual("user", legacy.LastUserId);
+    }
+
+    [TestMethod]
+    public void LegacyImplementation_ThrowsWhenAClauseIsGiven()
+    {
+        // Forwarding would drop the clause and return unfiltered data without an error.
+        LegacyHubsApi legacy = new();
+        IHubsApi hubs = legacy;
+
+        AssertThrowsExactly<NotSupportedException>(() =>
+            _ = hubs.GetHubsAsync(new[] { QueryFilter.Eq(DataManagementFields.Id, "b.1") }));
+
+        Assert.AreEqual(0, legacy.OriginalCalls);
+    }
+
+    /// <summary>
+    /// 	An implementation as a consumer wrote it against the previous release: it has only the
+    /// 	original members.
+    /// 	That this class compiles is the source-compatibility guard for interface implementers.
+    /// </summary>
+    private sealed class LegacyHubsApi : IHubsApi
+    {
+        public int OriginalCalls { get; private set; }
+
+        public string? LastUserId { get; private set; }
+
+        public Task<ApiResponse<Hub>> GetHubAsync(string hubId, string? xUserId = default, string? accessToken = null, bool throwOnError = true)
+        {
+            return Task.FromResult<ApiResponse<Hub>>(null!);
+        }
+
+        public Task<ApiResponse<Hubs>> GetHubsAsync(string? xUserId = default, List<string>? filterId = default, List<string>? filterName = default, List<string>? filterExtensionType = default, string? accessToken = null, bool throwOnError = true)
+        {
+            this.OriginalCalls++;
+            this.LastUserId = xUserId;
+            return Task.FromResult<ApiResponse<Hubs>>(null!);
+        }
     }
 
     /// <summary>

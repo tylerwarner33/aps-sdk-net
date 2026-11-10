@@ -130,7 +130,12 @@ namespace Autodesk.DataManagement.Http
          /// </param>
         /// <returns>Task of ApiResponse&lt;Hubs&gt;</returns>
         
-        System.Threading.Tasks.Task<ApiResponse<Hubs>> GetHubsAsync (IEnumerable<QueryFilter> filters,string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterName= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true);
+        System.Threading.Tasks.Task<ApiResponse<Hubs>> GetHubsAsync (IEnumerable<QueryFilter> filters,string xUserId= default(string), List<string> filterId= default(List<string>), List<string> filterName= default(List<string>), List<string> filterExtensionType= default(List<string>),  string accessToken = null, bool throwOnError = true)
+        {
+            // Default body, so an implementation written before this overload existed still loads and compiles.
+            QueryFilterExtensions.ThrowIfFiltersAreNotSupported(filters);
+            return GetHubsAsync(xUserId, filterId, filterName, filterExtensionType, accessToken, throwOnError);
+        }
     }
 
     /// <summary>
