@@ -6,11 +6,11 @@
     <Authors>Autodesk Platform Services SDK Team</Authors>
     <PackageDescription>Client SDK for Construction Issues API</PackageDescription>
     <PackageReleaseNotes>
-    • Added support for auto routing endpoints when region is not specified.
+    • Target .NET 10 only. For .NET 8, use version 4.0.0-beta2.
     </PackageReleaseNotes>
     <Copyright>Autodesk Inc.</Copyright>
     <PackageId>Autodesk.Construction.Issues</PackageId>
-    <PackageVersion>4.0.0-beta2</PackageVersion>
+    <PackageVersion>4.0.0-beta3</PackageVersion>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>autodesk-icon.png</PackageIcon>
