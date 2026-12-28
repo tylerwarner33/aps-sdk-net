@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Each sample has its own Main(). To run a different sample: dotnet run -p:StartupObject=Samples.Webhooks -->
+    <StartupObject>Samples.Authentication</StartupObject>
   </PropertyGroup>
    <ItemGroup>
     <PackageReference Include="Autodesk.SDKManager" />
