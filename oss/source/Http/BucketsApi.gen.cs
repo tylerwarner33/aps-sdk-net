@@ -139,12 +139,12 @@ namespace Autodesk.Oss.Http
         /// Modifies the protection status of the specified bucket.
         /// When you protect a bucket, it cannot be deleted until you explicitly unprotect it.
         /// When you unprotect a bucket, it becomes eligible for deletion again.
-        /// 
+        ///
         /// You must be the owner of the bucket or have appropriate permissions to modify bucket protection settings.
-        /// 
+        ///
         /// This operation is idempotent.
         /// Protecting an already protected bucket or unprotecting an already unprotected bucket will not result in an error.
-        /// 
+        ///
         /// The protection status change takes effect immediately upon successful completion of the operation.
         /// </remarks>
         /// <exception cref="HttpRequestException">Thrown when fails to make API call</exception>
@@ -155,7 +155,7 @@ namespace Autodesk.Oss.Http
         /// The request payload for the Protect Bucket operation.
         /// </param>
         /// <param name="accessToken">
-        /// An access token obtained by a call to GetThreeLeggedTokenAsync() or GetTwoLeggedTokenAsync().
+        /// A two-legged access token with the `bucket:update` scope, obtained by a call to GetTwoLeggedTokenAsync().
         /// (optional)
         /// </param>
         /// <param name="throwOnError">
@@ -591,12 +591,12 @@ namespace Autodesk.Oss.Http
         /// Modifies the protection status of the specified bucket.
         /// When you protect a bucket, it cannot be deleted until you explicitly unprotect it.
         /// When you unprotect a bucket, it becomes eligible for deletion again.
-        /// 
+        ///
         /// You must be the owner of the bucket or have appropriate permissions to modify bucket protection settings.
-        /// 
+        ///
         /// This operation is idempotent.
         /// Protecting an already protected bucket or unprotecting an already unprotected bucket will not result in an error.
-        /// 
+        ///
         /// The protection status change takes effect immediately upon successful completion of the operation.
         /// </remarks>
         /// <exception cref="HttpRequestException">Thrown when fails to make API call</exception>
@@ -607,7 +607,7 @@ namespace Autodesk.Oss.Http
         /// The request payload for the Protect Bucket operation.
         /// </param>
         /// <param name="accessToken">
-        /// An access token obtained by a call to GetThreeLeggedTokenAsync() or GetTwoLeggedTokenAsync().
+        /// A two-legged access token with the `bucket:update` scope, obtained by a call to GetTwoLeggedTokenAsync().
         /// (optional)
         /// </param>
         /// <param name="throwOnError">

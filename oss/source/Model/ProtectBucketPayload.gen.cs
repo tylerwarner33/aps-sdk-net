@@ -1,4 +1,4 @@
-/* 
+/*
  * APS SDK
  *
  * The APS Platform contains an expanding collection of web service components that can be used with Autodesk cloud-based products or your own technologies. Take advantage of Autodesk’s expertise in design and engineering.
@@ -39,13 +39,13 @@ namespace Autodesk.Oss.Model
 
         /// <summary>
         /// Indicates the protection status of the bucket. Possible values are:
-        /// 
+        ///
         /// - `true` - Protects the bucket from accidental deletion.
         /// - `false` - Leaves the bucket unprotected or removes protection from a previously protected bucket.
         /// </summary>
         /// <value>
         /// Indicates the protection status of the bucket. Possible values are:
-        /// 
+        ///
         /// - `true` - Protects the bucket from accidental deletion.
         /// - `false` - Leaves the bucket unprotected or removes protection from a previously protected bucket.
         /// </value>

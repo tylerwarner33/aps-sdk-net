@@ -69,24 +69,35 @@ public class TestOss
 	}
 
 	[TestMethod]
+	public async Task TestProtectBucketAsync()
+	{
+		HttpResponseMessage protectResponse = await _ossClient.ProtectBucketAsync(
+			accessToken: token,
+			bucketKey: bucketKey,
+			payload: new ProtectBucketPayload()
+			{
+				Protection = true
+			});
+
+		// Remove the protection, so that the bucket can be deleted.
+		HttpResponseMessage unprotectResponse = await _ossClient.ProtectBucketAsync(
+			accessToken: token,
+			bucketKey: bucketKey,
+			payload: new ProtectBucketPayload()
+			{
+				Protection = false
+			});
+
+		Assert.IsTrue(protectResponse.StatusCode == HttpStatusCode.OK);
+		Assert.IsTrue(unprotectResponse.StatusCode == HttpStatusCode.OK);
+	}
+
+	[TestMethod]
 	public async Task TestDeleteBucketAsync()
 	{
 		HttpResponseMessage httpResponseMessage = await _ossClient.DeleteBucketAsync(
 			 accessToken: token,
 			 bucketKey: bucketKey);
-		Assert.IsTrue(httpResponseMessage.StatusCode == HttpStatusCode.OK);
-	}
-
-	[TestMethod]
-	public async Task TestProtectBucketAsync()
-	{
-		HttpResponseMessage httpResponseMessage = await _ossClient.ProtectBucketAsync(
-			 accessToken: token,
-			 bucketKey: bucketKey,
-             payload: new()
-             {
-                 Protection = true,
-             });
 		Assert.IsTrue(httpResponseMessage.StatusCode == HttpStatusCode.OK);
 	}
 
