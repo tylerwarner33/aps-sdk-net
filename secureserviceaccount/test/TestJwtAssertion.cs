@@ -29,6 +29,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
 using System.Text;
+
 namespace Autodesk.SecureServiceAccount.Test;
 
 /// <summary>
@@ -41,12 +42,12 @@ namespace Autodesk.SecureServiceAccount.Test;
 [TestClass]
 public class TestJwtAssertion
 {
-private const string keyId = "test-key-id";
-private const string clientId = "test-client-id";
-private const string serviceAccountId = "test-service-account-id";
-private static List<Scopes> scopes => [Scopes.DataRead, Scopes.UserProfileRead];
-private const string expectedAudience = "https://developer.api.autodesk.com/authentication/v2/token";
-private static readonly string[] expectedScopes = ["data:read", "user-profile:read"];
+    private const string KeyId = "test-key-id";
+    private const string ClientId = "test-client-id";
+    private const string ServiceAccountId = "test-service-account-id";
+    private static List<Scopes> RequestedScopes => [Scopes.DataRead, Scopes.UserProfileRead];
+    private const string ExpectedAudience = "https://developer.api.autodesk.com/authentication/v2/token";
+    private static readonly string[] _expectedScopes = ["data:read", "user-profile:read"];
 
     /// <summary>
     /// 	Creates a PEM-formatted RSA private key for a single test.
@@ -55,7 +56,7 @@ private static readonly string[] expectedScopes = ["data:read", "user-profile:re
     /// 	Each test gets its own key on purpose.
     /// 	The IdentityModel signature provider cache is process-wide and keyed on key material, so tests
     /// 	sharing one key could contaminate each other through that cache and become order dependent.
-    /// 	Distinct keys guarantee each test observes only its own behaviour.
+    /// 	Distinct keys guarantee each test observes only its own behavior.
     /// </remarks>
     /// <returns>
     /// 	A PEM-formatted PKCS#8 RSA private key.
@@ -84,11 +85,11 @@ private static readonly string[] expectedScopes = ["data:read", "user-profile:re
         for (int i = 1; i <= 6; i++)
         {
             string assertion = Utils.GenerateJwtAssertion(
-                keyId: keyId,
+                keyId: KeyId,
                 privateKey: privateKeyPem,
-                clientId: clientId,
-                serviceAccountId: serviceAccountId,
-                scopes: scopes);
+                clientId: ClientId,
+                serviceAccountId: ServiceAccountId,
+                scopes: RequestedScopes);
 
             Assert.IsFalse(string.IsNullOrWhiteSpace(assertion), $"Call {i} produced an empty assertion.");
         }
@@ -107,11 +108,11 @@ private static readonly string[] expectedScopes = ["data:read", "user-profile:re
             using MemoryStream privateKeyStream = new(Encoding.UTF8.GetBytes(privateKeyPem));
 
             string assertion = Utils.GenerateJwtAssertion(
-                keyId: keyId,
+                keyId: KeyId,
                 privateKeyStream: privateKeyStream,
-                clientId: clientId,
-                serviceAccountId: serviceAccountId,
-                scopes: scopes);
+                clientId: ClientId,
+                serviceAccountId: ServiceAccountId,
+                scopes: RequestedScopes);
 
             Assert.IsFalse(string.IsNullOrWhiteSpace(assertion), $"Call {i} produced an empty assertion.");
         }
@@ -126,25 +127,25 @@ private static readonly string[] expectedScopes = ["data:read", "user-profile:re
         string privateKeyPem = CreatePrivateKeyPem();
 
         string assertion = Utils.GenerateJwtAssertion(
-            keyId: keyId,
+            keyId: KeyId,
             privateKey: privateKeyPem,
-            clientId: clientId,
-            serviceAccountId: serviceAccountId,
-            scopes: scopes);
+            clientId: ClientId,
+            serviceAccountId: ServiceAccountId,
+            scopes: RequestedScopes);
 
         JwtSecurityToken token = new JwtSecurityTokenHandler().ReadJwtToken(assertion);
 
         Assert.AreEqual("RS256", token.Header.Alg);
-        Assert.AreEqual(keyId, token.Header.Kid);
-        Assert.AreEqual(clientId, token.Claims.Single(claim => claim.Type == "iss").Value);
-        Assert.AreEqual(serviceAccountId, token.Claims.Single(claim => claim.Type == "sub").Value);
-        Assert.AreEqual(expectedAudience, token.Claims.Single(claim => claim.Type == "aud").Value);
+        Assert.AreEqual(KeyId, token.Header.Kid);
+        Assert.AreEqual(ClientId, token.Claims.Single(claim => claim.Type == "iss").Value);
+        Assert.AreEqual(ServiceAccountId, token.Claims.Single(claim => claim.Type == "sub").Value);
+        Assert.AreEqual(ExpectedAudience, token.Claims.Single(claim => claim.Type == "aud").Value);
         // The scope claim is written as a JSON array, so the handler expands it into one claim per element.
         string[] scopeValues = [.. token.Claims
             .Where(claim => claim.Type == "scope")
             .Select(claim => claim.Value)];
 
-        CollectionAssert.AreEqual(expectedScopes, scopeValues);
+        CollectionAssert.AreEqual(_expectedScopes, scopeValues);
     }
 
     /// <summary>
@@ -156,11 +157,11 @@ private static readonly string[] expectedScopes = ["data:read", "user-profile:re
         string privateKeyPem = CreatePrivateKeyPem();
 
         string assertion = Utils.GenerateJwtAssertion(
-            keyId: keyId,
+            keyId: KeyId,
             privateKey: privateKeyPem,
-            clientId: clientId,
-            serviceAccountId: serviceAccountId,
-            scopes: scopes);
+            clientId: ClientId,
+            serviceAccountId: ServiceAccountId,
+            scopes: RequestedScopes);
 
         string[] parts = assertion.Split('.');
         Assert.AreEqual(3, parts.Length, "A compact JWT must have three parts.");
