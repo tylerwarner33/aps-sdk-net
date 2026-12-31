@@ -271,9 +271,13 @@ public class OssClientTests
                 },
                 accessToken: _accessToken);
 
-            Assert.IsTrue(signedObject.SignedUrl.StartsWith(
-                "https://developer.api.autodesk.com/oss/v2/signedresources/",
-                StringComparison.Ordinal));
+            // The service selects the host, ex. developer.api.autodesk.com or cdn.us.oss.api.autodesk.com.
+            // Leave the last path segment out of the assertions. It is the hash that grants access, so it must not reach a test log.
+            Uri signedUrl = new(signedObject.SignedUrl);
+
+            Assert.AreEqual(Uri.UriSchemeHttps, signedUrl.Scheme);
+            StringAssert.EndsWith(signedUrl.Host, ".api.autodesk.com", StringComparison.Ordinal);
+            Assert.AreEqual("/oss/v2/signedresources/", string.Concat(signedUrl.Segments[..^1]));
         }
         finally
         {
@@ -425,7 +429,7 @@ public class OssClientTests
                 },
                 accessToken: _accessToken);
         }
-        catch (OssApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (OssApiException exception) when (exception.HttpResponseMessage?.StatusCode is HttpStatusCode.Conflict)
         {
             await _ossClient.GetBucketDetailsAsync(bucketKey: bucketKey, accessToken: _accessToken);
         }
