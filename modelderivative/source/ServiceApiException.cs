@@ -32,7 +32,7 @@ namespace Autodesk.ModelDerivative
     public HttpResponseMessage HttpResponseMessage { get; set; }
 
     public ServiceApiException(string message) : base(message) { }
-    public ServiceApiException(string message, HttpResponseMessage httpResponseMessage, Exception exception) : base(message, exception)
+    public ServiceApiException(string message, HttpResponseMessage httpResponseMessage, Exception exception) : base(message, exception, httpResponseMessage?.StatusCode)
     {
       this.HttpResponseMessage = httpResponseMessage;
     }
