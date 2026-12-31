@@ -183,7 +183,7 @@ namespace Autodesk.Oss
                             if (statusCode == (int)HttpStatusCode.Forbidden && retryUrlExpiryCount == _maxRetryOnUrlExpiry)
                             {
                                 _logger.LogDebug("{requestId} URL can not be refreshed.", requestId);
-                                throw new S3ServiceApiException($"{requestId} URL can not be refreshed", statusCode);
+                                throw new S3ServiceApiException($"{requestId} URL can not be refreshed", statusCode, null, responseBuffer.StatusCode);
                             }
 
                             if (statusCode == (int)HttpStatusCode.Forbidden)
@@ -195,7 +195,7 @@ namespace Autodesk.Oss
 
                             if (statusCode >= (int)HttpStatusCode.BadRequest)
                             {
-                                throw new S3ServiceApiException($"{requestId} {responseBuffer.Content}", statusCode);
+                                throw new S3ServiceApiException($"{requestId} {responseBuffer.Content}", statusCode, null, responseBuffer.StatusCode);
                             }
 
                             goto NextChunk;
@@ -207,7 +207,7 @@ namespace Autodesk.Oss
                             if (attempts == Constants.MaxRetry)
                             {
                                 _logger.LogError("{requestId} Couldn't upload chunk after max retry of {maxRetry}", requestId, Constants.MaxRetry);
-                                throw new S3ServiceApiException($"{requestId} {ex.Message}", 500);
+                                throw new S3ServiceApiException($"{requestId} {ex.Message}", 500, ex, (ex as HttpRequestException)?.StatusCode);
                             }
                         }
                     }
@@ -377,13 +377,13 @@ namespace Autodesk.Oss
                             "{requestId} Reached maximum retries. S3 signed Url can not be renewed.",
                             requestId);
                             outputStream.Dispose();
-                            throw new S3ServiceApiException($"{requestId} URL can not be renewed", (int)HttpStatusCode.InternalServerError);
+                            throw new S3ServiceApiException($"{requestId} URL can not be renewed", (int)HttpStatusCode.InternalServerError, ex, (ex as HttpRequestException)?.StatusCode);
                         }
                         if (!ex.Message.Contains(_forbiddenMessage))
                         {
                             _logger.LogDebug("{requestId} Error: {errorMessage}", requestId, ex.Message);
                             outputStream.Dispose();
-                            throw new S3ServiceApiException($"{requestId} Error {ex.Message}", (int)HttpStatusCode.InternalServerError);
+                            throw new S3ServiceApiException($"{requestId} Error {ex.Message}", (int)HttpStatusCode.InternalServerError, ex, (ex as HttpRequestException)?.StatusCode);
                         }
 
                         _logger.LogInformation("{requestId} S3 signed Url is expired. Refreshing the Url", requestId);
@@ -393,7 +393,7 @@ namespace Autodesk.Oss
                     {
                         _logger.LogError("{requestId} Error: {errorMessage}", requestId, ex.Message);
                         outputStream.Dispose();
-                        throw new FileTransferException($"{requestId} Error {ex.Message}");
+                        throw new FileTransferException($"{requestId} Error {ex.Message}", null, ex);
                     }
                 }
             }

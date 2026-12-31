@@ -20,6 +20,7 @@
  * limitations under the License.
  */
 using System;
+using System.Net;
 using System.Net.Http;
 
 namespace Autodesk.Oss
@@ -36,6 +37,20 @@ namespace Autodesk.Oss
     {
       this.HttpResponseMessage = httpResponseMessage;
     }
+
+    /// <summary>
+    /// 	Creates an exception for a failure that has no response to attach.
+    /// </summary>
+    /// <param name="message">
+    /// 	The error message.
+    /// </param>
+    /// <param name="exception">
+    /// 	The original exception.
+    /// </param>
+    /// <param name="statusCode">
+    /// 	The HTTP status, or <c>null</c> when no response arrived.
+    /// </param>
+    protected ServiceApiException(string message, Exception exception, HttpStatusCode? statusCode) : base(message, exception, statusCode) {}
   }
 
  /// <summary>

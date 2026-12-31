@@ -20,6 +20,7 @@
  * limitations under the License.
  */
 using System;
+using System.Net;
 
 namespace Autodesk.Oss
 {
@@ -30,6 +31,26 @@ namespace Autodesk.Oss
   {
     public int ErrorCode {get; set;}
     public S3ServiceApiException(String message, int errorCode) : base(message)
+    {
+      this.ErrorCode = errorCode;
+    }
+
+    /// <summary>
+    /// 	Creates an exception that keeps the original exception and the HTTP status.
+    /// </summary>
+    /// <param name="message">
+    /// 	The error message.
+    /// </param>
+    /// <param name="errorCode">
+    /// 	The value of <see cref="ErrorCode"/>.
+    /// </param>
+    /// <param name="exception">
+    /// 	The original exception, or <c>null</c> when there is none.
+    /// </param>
+    /// <param name="statusCode">
+    /// 	The HTTP status, or <c>null</c> when no response arrived.
+    /// </param>
+    public S3ServiceApiException(string message, int errorCode, Exception exception, HttpStatusCode? statusCode) : base(message, exception, statusCode)
     {
       this.ErrorCode = errorCode;
     }
