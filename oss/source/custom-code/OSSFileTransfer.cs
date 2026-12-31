@@ -180,7 +180,7 @@ namespace Autodesk.Oss
                             var responseBuffer = await UploadToURL(currentUrl, fileBytes, requestId);
                             int statusCode = (int)responseBuffer.StatusCode;
 
-                            if (statusCode == (int)HttpStatusCode.Forbidden && retryUrlExpiryCount == _maxRetryOnUrlExpiry)
+                            if (statusCode == (int)HttpStatusCode.Forbidden && retryUrlExpiryCount >= _maxRetryOnUrlExpiry)
                             {
                                 _logger.LogDebug("{requestId} URL can not be refreshed.", requestId);
                                 throw new S3ServiceApiException($"{requestId} URL can not be refreshed", statusCode);
@@ -204,7 +204,11 @@ namespace Autodesk.Oss
                         catch (Exception ex)
                         {
                             _logger.LogError(ex.Message);
-                            if (attempts == Constants.MaxRetry)
+
+                            // The remaining URLs belong to the next parts. Get new URLs, so the retry uses the URL of this part.
+                            uploadUrls = new List<string>();
+
+                            if (attempts >= Constants.MaxRetry)
                             {
                                 _logger.LogError("{requestId} Couldn't upload chunk after max retry of {maxRetry}", requestId, Constants.MaxRetry);
                                 throw new S3ServiceApiException($"{requestId} {ex.Message}", 500);
