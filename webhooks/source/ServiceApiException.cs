@@ -46,7 +46,7 @@ namespace Autodesk.Webhooks
     /// <param name="message">The error message.</param>
     /// <param name="httpResponseMessage">The HTTP response message.</param>
     /// <param name="exception">The exception that is the cause of the current exception.</param>
-    public ServiceApiException(string message, HttpResponseMessage httpResponseMessage, Exception exception) : base(message, exception)
+    public ServiceApiException(string message, HttpResponseMessage httpResponseMessage, Exception exception) : base(message, exception, httpResponseMessage?.StatusCode)
     {
       this.HttpResponseMessage = httpResponseMessage;
     }

@@ -1,0 +1,29 @@
+using System.Net;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Autodesk.Oss.Test;
+
+/// <summary>
+/// 	Offline tests for the status code that <see cref="OssApiException"/> exposes.
+/// </summary>
+[TestClass]
+public class ServiceApiExceptionTests
+{
+    [TestMethod]
+    public void StatusCode_WithResponse_MatchesResponse()
+    {
+        using HttpResponseMessage response = new(HttpStatusCode.Conflict);
+
+        OssApiException exception = new("message", response, new HttpRequestException());
+
+        Assert.AreEqual(HttpStatusCode.Conflict, exception.StatusCode);
+    }
+
+    [TestMethod]
+    public void StatusCode_WithoutResponse_IsNull()
+    {
+        OssApiException exception = new("message", null, new HttpRequestException());
+
+        Assert.IsNull(exception.StatusCode);
+    }
+}
