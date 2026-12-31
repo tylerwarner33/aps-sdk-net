@@ -335,14 +335,32 @@ namespace Autodesk.Oss
             progress?.Report(1);
 
             var response = await GetS3SignedDownloadUrlWithRetry(bucketKey, objectKey, accessToken, requestId);
+
+            if (filePath == null)
+            {
+                MemoryStream memoryStream = new MemoryStream();
+                await DownloadParts(memoryStream, response, bucketKey, objectKey, accessToken, requestId, progress, cancellationToken);
+                memoryStream.Position = 0; // Reset position for reading
+                return memoryStream;
+            }
+
+            // Create replaces an existing file. The using scope writes the buffered bytes and closes the file on every exit path.
+            await using (FileStream fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
+            {
+                await DownloadParts(fileStream, response, bucketKey, objectKey, accessToken, requestId, progress, cancellationToken);
+            }
+
+            return null;
+        }
+
+        private async Task DownloadParts(Stream outputStream, ApiResponse<Signeds3downloadResponse> response,
+            string bucketKey, string objectKey, string accessToken, string requestId,
+            IProgress<int> progress, CancellationToken cancellationToken)
+        {
             var fileSize = response.Content.Size;
             double numberOfChunks = CalculateNumberOfChunks((ulong)fileSize);
             double partsDownloaded = 0;
             double start = 0;
-            Stream outputStream;
-
-            if (filePath == null) outputStream = new MemoryStream();
-            else outputStream = new FileStream(filePath, FileMode.Append, FileAccess.Write);
 
             while (partsDownloaded < numberOfChunks)
             {
@@ -376,13 +394,11 @@ namespace Autodesk.Oss
                             _logger.LogDebug(
                             "{requestId} Reached maximum retries. S3 signed Url can not be renewed.",
                             requestId);
-                            outputStream.Dispose();
                             throw new S3ServiceApiException($"{requestId} URL can not be renewed", (int)HttpStatusCode.InternalServerError);
                         }
                         if (!ex.Message.Contains(_forbiddenMessage))
                         {
                             _logger.LogDebug("{requestId} Error: {errorMessage}", requestId, ex.Message);
-                            outputStream.Dispose();
                             throw new S3ServiceApiException($"{requestId} Error {ex.Message}", (int)HttpStatusCode.InternalServerError);
                         }
 
@@ -392,20 +408,10 @@ namespace Autodesk.Oss
                     catch (Exception ex)
                     {
                         _logger.LogError("{requestId} Error: {errorMessage}", requestId, ex.Message);
-                        outputStream.Dispose();
                         throw new FileTransferException($"{requestId} Error {ex.Message}");
                     }
                 }
             }
-            if (filePath == null)
-            {
-                if (outputStream.CanSeek)
-                {
-                    outputStream.Position = 0; // Reset position for reading
-                }
-                return outputStream;
-            }
-            return null;
         }
 
         private async Task WriteToFileStreamFromUrl(Stream outStream, string contentUrl, double start, double end,
