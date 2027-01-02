@@ -37,13 +37,16 @@ public class ModelDerivativeClientTests
     }
 
     /// <summary>
-    /// 	Starts a translation job for an untranslated source model.
+    /// 	Starts a translation job for the source model.
     /// </summary>
     /// <remarks>
     /// 	This is the only billed call in the whole repository. Translation consumes cloud credits.
+    /// 	The first run translates the source model, so a later run can find the derivatives in place.
+    /// 	The test sends no force header, so it does not translate the model again on each run.
+    /// 	It accepts the result of a new job and the result of a job that is already complete.
     /// </remarks>
     [TestMethod]
-    public async Task StartJobAsync_WithSvf2AndThumbnailOutputs_ReturnsCreatedResult()
+    public async Task StartJobAsync_WithSvf2AndThumbnailOutputs_ReturnsCreatedOrSuccessResult()
     {
         if (ApsTestConfig.RunTranslationTest is false)
         {
@@ -87,7 +90,9 @@ public class ModelDerivativeClientTests
             accessToken: _accessToken,
             region: _region);
 
-        Assert.AreEqual("created", jobResponse.Result);
+        Assert.IsTrue(
+            jobResponse.Result is "created" or "success",
+            $"The job result was '{jobResponse.Result}'.");
     }
 
     [TestMethod]

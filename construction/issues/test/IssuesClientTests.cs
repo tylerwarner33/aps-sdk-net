@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using Autodesk.Aps.TestCommon;
 using Autodesk.Construction.Issues.Model;
 using Autodesk.SDKManager;
@@ -234,9 +235,10 @@ public class IssuesClientTests
 
     #region Arrange and cleanup helpers
 
-    private static IssuePayload BuildIssuePayload() => new()
+    // The test name is passed on, so the issue title names the test and not this helper.
+    private static IssuePayload BuildIssuePayload([CallerMemberName] string testName = "") => new()
     {
-        Title = ApsTestNaming.NewIssueTitle(),
+        Title = ApsTestNaming.NewIssueTitle(testName),
         Description = "Created by an automated test run.",
         Status = Status.Open,
         AssignedTo = ApsTestConfig.IssuesAssigneeUserId,
@@ -265,10 +267,10 @@ public class IssuesClientTests
         };
     }
 
-    private static async Task<Issue> CreateIssueAsync() =>
+    private static async Task<Issue> CreateIssueAsync([CallerMemberName] string testName = "") =>
         await _issuesClient.CreateIssueAsync(
             projectId: ApsTestConfig.IssuesProjectId,
-            issuePayload: BuildIssuePayload(),
+            issuePayload: BuildIssuePayload(testName),
             xAdsRegion: _region,
             accessToken: _accessToken);
 

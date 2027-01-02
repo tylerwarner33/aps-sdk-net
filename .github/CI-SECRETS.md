@@ -61,7 +61,7 @@ These are not sensitive. Store them as environment **variables**.
 | 11 | `OSS_BUCKET_PREFIX` | readable prefix for generated bucket keys, default `apssdk-ci` | oss | choose a short lowercase prefix |
 | 12 | `APS_TEST_BUCKET_SALT` | hashed into every derived resource name: bucket keys, issue titles, and service account names | oss, issues, secureserviceaccount | generate once, ex. a random GUID. See "Why the salt is a variable" below. |
 | 13 | `WEBHOOKS_WORKFLOW_ID` | the `scope.workflow` value on a created hook | webhooks | any stable string you choose |
-| 14 | `MD_SOURCE_URN` | base64 URN of an **untranslated** object, for `StartJobAsync` | modelderivative | upload a model to OSS, then base64-encode the object URN |
+| 14 | `MD_SOURCE_URN` | base64 URN of a source object, for `StartJobAsync`. The first run translates it. The test accepts `created` and `success`, so a later run does not need a new object | modelderivative | upload a model to OSS, then base64-encode the object URN |
 | 15 | `MD_TRANSLATED_URN` | base64 URN of a model **already translated** to SVF2 | modelderivative | translate once by hand, then confirm the manifest reports `complete` |
 | 16 | `MD_RUN_TRANSLATION_TEST` | set to `false` to switch off the one billed test | modelderivative | optional, defaults to `true` |
 | 17 | `DM_HUB_ID` | hub for the read tests | datamanagement | `GetHubsAsync` |
@@ -191,7 +191,7 @@ release has time to be found before it is proposed.
 
 Everything here is free except one call.
 
-`StartJobAsync_WithSvf2AndThumbnailOutputs_ReturnsCreatedResult` starts a translation job, and
+`StartJobAsync_WithSvf2AndThumbnailOutputs_ReturnsCreatedOrSuccessResult` starts a translation job, and
 translation **consumes cloud credits**. Every other Model Derivative test reads an already
 translated URN or reads static data, and those are free.
 

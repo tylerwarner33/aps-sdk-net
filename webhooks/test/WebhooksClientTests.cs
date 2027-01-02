@@ -21,6 +21,8 @@ namespace Autodesk.Webhooks.Test;
 [TestClass]
 public class WebhooksClientTests
 {
+    // The generated HooksApi and TokensApi name these two scopes for the endpoints that write.
+    private const string Scopes = "data:read data:write";
     private const string CallbackMarker = "ci-hook";
 
     private static WebhooksClient _webhooksClient = null!;
@@ -41,7 +43,7 @@ public class WebhooksClientTests
             .Build();
 
         _webhooksClient = new WebhooksClient(sdkManager);
-        _accessToken = await ApsTestTokens.GetTwoLeggedAsync();
+        _accessToken = await ApsTestTokens.GetTwoLeggedAsync(Scopes);
         _region = Enum.Parse<Region>(ApsTestConfig.Region, ignoreCase: true);
 
         await DeleteLeftoverHooksAsync();
