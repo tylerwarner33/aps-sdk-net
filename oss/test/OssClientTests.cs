@@ -214,11 +214,9 @@ public class OssClientTests
         {
             await UploadFixtureAsync(objectKey);
 
-            BucketObjects bucketObjects = await _ossClient.GetObjectsAsync(
-                bucketKey: _sharedBucketKey,
-                accessToken: _accessToken);
-
-            Assert.IsTrue(bucketObjects.Items.Count > 0);
+            Assert.IsTrue(
+                await WaitUntilListedAsync(objectKey),
+                "The uploaded object did not appear in the object list within 30 seconds.");
         }
         finally
         {
@@ -447,6 +445,37 @@ public class OssClientTests
             objectKey: objectKey,
             accessToken: _accessToken,
             throwOnError: false);
+
+    /// <summary>
+    /// 	Polls the object list until it contains the object, for up to 30 seconds.
+    /// </summary>
+    /// <remarks>
+    /// 	The object list can lag behind an upload by a few seconds.
+    /// </remarks>
+    private static async Task<bool> WaitUntilListedAsync(string objectKey)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(30);
+
+        while (true)
+        {
+            BucketObjects bucketObjects = await _ossClient.GetObjectsAsync(
+                bucketKey: _sharedBucketKey,
+                beginsWith: objectKey,
+                accessToken: _accessToken);
+
+            if (bucketObjects.Items.Any(item => item.ObjectKey == objectKey))
+            {
+                return true;
+            }
+
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        }
+    }
 
     private static async Task UploadFixtureAsync(string objectKey) =>
         await _ossClient.UploadObjectAsync(
