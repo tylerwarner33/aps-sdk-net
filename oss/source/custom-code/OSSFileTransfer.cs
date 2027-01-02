@@ -394,11 +394,13 @@ namespace Autodesk.Oss
                             _logger.LogDebug(
                             "{requestId} Reached maximum retries. S3 signed Url can not be renewed.",
                             requestId);
+                            outputStream.Dispose();
                             throw new S3ServiceApiException($"{requestId} URL can not be renewed", (int)HttpStatusCode.InternalServerError);
                         }
                         if (!ex.Message.Contains(_forbiddenMessage))
                         {
                             _logger.LogDebug("{requestId} Error: {errorMessage}", requestId, ex.Message);
+                            outputStream.Dispose();
                             throw new S3ServiceApiException($"{requestId} Error {ex.Message}", (int)HttpStatusCode.InternalServerError);
                         }
 
@@ -408,6 +410,7 @@ namespace Autodesk.Oss
                     catch (Exception ex)
                     {
                         _logger.LogError("{requestId} Error: {errorMessage}", requestId, ex.Message);
+                        outputStream.Dispose();
                         throw new FileTransferException($"{requestId} Error {ex.Message}");
                     }
                 }
