@@ -65,9 +65,11 @@ public class OssFileTransferExceptionTests
     }
 
     [TestMethod]
-    public async Task UploadObjectAsync_WhenStorageReturnsError_KeepsStatusAndInnerException()
+    [DataRow(HttpStatusCode.BadRequest)]
+    [DataRow(HttpStatusCode.InternalServerError)]
+    public async Task UploadObjectAsync_WhenStorageReturnsError_KeepsStatusAndInnerException(HttpStatusCode statusCode)
     {
-        _storageStatusCode = HttpStatusCode.BadRequest;
+        _storageStatusCode = statusCode;
         using MemoryStream source = new([1, 2, 3]);
 
         S3ServiceApiException exception = await CatchAsync<S3ServiceApiException>(
@@ -78,8 +80,8 @@ public class OssFileTransferExceptionTests
                 accessToken: "offline",
                 cancellationToken: CancellationToken.None));
 
-        Assert.AreEqual(HttpStatusCode.BadRequest, exception.StatusCode);
-        Assert.IsInstanceOfType(exception.InnerException, typeof(S3ServiceApiException));
+        Assert.AreEqual(statusCode, exception.StatusCode);
+        Assert.IsNotNull(exception.InnerException);
         Assert.AreEqual(500, exception.ErrorCode);
     }
 

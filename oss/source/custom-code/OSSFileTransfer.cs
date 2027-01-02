@@ -207,7 +207,10 @@ namespace Autodesk.Oss
                             if (attempts == Constants.MaxRetry)
                             {
                                 _logger.LogError("{requestId} Couldn't upload chunk after max retry of {maxRetry}", requestId, Constants.MaxRetry);
-                                throw new S3ServiceApiException($"{requestId} {ex.Message}", 500, ex, (ex as HttpRequestException)?.StatusCode);
+                                // An open circuit breaker sends no request, but its exception keeps the response that opened it.
+                                HttpStatusCode? lastStatusCode = (ex as HttpRequestException)?.StatusCode
+                                    ?? (ex as Polly.CircuitBreaker.BrokenCircuitException<HttpResponseMessage>)?.Result?.StatusCode;
+                                throw new S3ServiceApiException($"{requestId} {ex.Message}", 500, ex, lastStatusCode);
                             }
                         }
                     }
